@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
-
+import AIResponse from "../../components/common/AIResponse";
 
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -38,6 +38,8 @@ const [testCases, setTestCases] = useState("");
 const [loadingTestCases, setLoadingTestCases] = useState(false);
 const [bugs, setBugs] = useState("");
 const [loadingBugs, setLoadingBugs] = useState(false);
+  const [optimization, setOptimization] = useState("");
+  const [loadingOptimization, setLoadingOptimization] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -186,6 +188,28 @@ const analyzeComplexity = async () => {
   }
 };
 
+  const optimizeCode = async () => {
+    if (!editorState?.code?.trim()) {
+      toast.error("Write some code first");
+      return;
+    }
+    try {
+      setLoadingOptimization(true);
+      setOptimization("");
+      const res = await axios.post(`${API}/ai/optimize`, {
+        problemTitle: problem.title,
+        problemDescription: problem.description,
+        language: editorState.language,
+        userCode: editorState.code,
+      });
+      setOptimization(res.data.optimization);
+    } catch (err) {
+      toast.error("AI Optimization failed");
+    } finally {
+      setLoadingOptimization(false);
+    }
+  };
+
   if (loading) return <ProblemDetailSkeleton />;
 
   if (notFound || !problem) {
@@ -316,123 +340,34 @@ const analyzeComplexity = async () => {
           )}
 
           <div className="mt-4">
-            <div className="card p-4 mb-4">
-  <div className="flex gap-3">
- <div className="flex gap-3">
-  <button
-    onClick={getHint}
-    disabled={loadingHint}
-    className="btn-primary"
-  >
-    {loadingHint ? "Generating Hint..." : "💡 AI Hint"}
-  </button>
-
-  <button
-    onClick={getDryRun}
-    disabled={loadingDryRun}
-    className="btn-secondary"
-  >
-    {loadingDryRun ? "Generating..." : "▶️ AI Dry Run"}
-  </button>
-
-
-  <button
-  onClick={findBugs}
-  disabled={loadingBugs}
-  className="btn-secondary"
->
-  {loadingBugs
-    ? "Finding..."
-    : "🐞 AI Bug Finder"}
-</button>
-
-
-
-
-</div>
-
-  <button
-    onClick={analyzeComplexity}
-    disabled={loadingComplexity}
-    className="btn-secondary"
-  >
-    {loadingComplexity
-      ? "Analyzing..."
-      : "⏱ AI Complexity"}
-  </button>
-  <button
-  onClick={generateTestCases}
-  disabled={loadingTestCases}
-  className="btn-secondary"
->
-  {loadingTestCases
-    ? "Generating..."
-    : "🧪 AI Test Cases"}
-</button>
-</div>
-
-  {hint && (
-    <div className="mt-4 rounded-lg bg-gray-100 dark:bg-gray-800 p-3">
-      <h3 className="font-bold mb-2">AI Hint</h3>
-      <p>{hint}</p>
-    </div>
-  )}
-
-
-  {dryRun && (
-  <div className="mt-4 rounded-lg bg-gray-100 dark:bg-gray-800 p-3">
-    <h3 className="font-bold mb-2">
-      ▶️ AI Dry Run
-    </h3>
-
-    <pre className="whitespace-pre-wrap">
-      {dryRun}
-    </pre>
-  </div>
-)}
-
-
-  {complexity && (
-  <div className="mt-4 rounded-lg bg-gray-100 dark:bg-gray-800 p-3">
-    <h3 className="font-bold mb-2">
-      ⏱ AI Complexity Analysis
-    </h3>
-
-    <pre className="whitespace-pre-wrap">
-      {complexity}
-    </pre>
-  </div>
-)}
-
-
-{testCases && (
-  <div className="mt-4 rounded-lg bg-gray-100 dark:bg-gray-800 p-3">
-    <h3 className="font-bold mb-2">
-      🧪 AI Generated Test Cases
-    </h3>
-
-    <pre className="whitespace-pre-wrap">
-      {testCases}
-    </pre>
-  </div>
-)}
-
-{bugs && (
-  <div className="mt-4 rounded-lg bg-gray-100 dark:bg-gray-800 p-3">
-    <h3 className="font-bold mb-2">
-      🐞 AI Bug Report
-    </h3>
-
-    <pre className="whitespace-pre-wrap">
-      {bugs}
-    </pre>
-  </div>
-)}
-
-
-
-
-</div>
+            <div className="card mb-4 p-4">
+              <div className="flex flex-wrap gap-3">
+                <button onClick={getHint} disabled={loadingHint} className="btn-primary">
+                  {loadingHint ? "Generating Hint..." : "💡 AI Hint"}
+                </button>
+                <button onClick={getDryRun} disabled={loadingDryRun} className="btn-secondary">
+                  {loadingDryRun ? "Generating..." : "▶️ AI Dry Run"}
+                </button>
+                <button onClick={findBugs} disabled={loadingBugs} className="btn-secondary">
+                  {loadingBugs ? "Finding..." : "🐞 AI Bug Finder"}
+                </button>
+                <button onClick={analyzeComplexity} disabled={loadingComplexity} className="btn-secondary">
+                  {loadingComplexity ? "Analyzing..." : "⏱️ AI Complexity"}
+                </button>
+                <button onClick={generateTestCases} disabled={loadingTestCases} className="btn-secondary">
+                  {loadingTestCases ? "Generating..." : "🧪 AI Test Cases"}
+                </button>
+                <button onClick={optimizeCode} disabled={loadingOptimization} className="btn-secondary">
+                  {loadingOptimization ? "Optimizing..." : "🚀 Optimize Code"}
+                </button>
+              </div>
+              <AIResponse title="💡 AI Hint" content={hint} />
+              <AIResponse title="▶️ AI Dry Run" content={dryRun} />
+              <AIResponse title="⏱️ AI Complexity Analysis" content={complexity} />
+              <AIResponse title="🧪 AI Generated Test Cases" content={testCases} />
+              <AIResponse title="🐞 AI Bug Report" content={bugs} />
+              <AIResponse title="🚀 Optimized Code" content={optimization} />
+            </div>
             {isAuthenticated ? (
               <ExecutionPanel problem={problem} editorState={editorState} />
             ) : (

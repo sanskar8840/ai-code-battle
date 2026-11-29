@@ -10,7 +10,7 @@ const explainWrongAnswer = asyncHandler(async (req, res) => {
   } = req.body;
 
   const completion = await openai.chat.completions.create({
-    model: "cohere/north-mini-code:free",
+    model: "openai/gpt-oss-20b",
 
     messages: [
       {

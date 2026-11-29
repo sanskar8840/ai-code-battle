@@ -6,7 +6,7 @@ const getHint = asyncHandler(async (req, res) => {
   const { problemTitle, problemDescription } = req.body;
 
   const completion = await openai.chat.completions.create({
-    model: "cohere/north-mini-code:free",
+    model: "openai/gpt-oss-20b",
     messages: [
       {
         role: "system",
@@ -39,7 +39,7 @@ const explainWrongAnswer = asyncHandler(async (req, res) => {
   } = req.body;
 
   const completion = await openai.chat.completions.create({
-    model: "cohere/north-mini-code:free",
+    model: "openai/gpt-oss-20b",
     messages: [
       {
         role: "system",
@@ -81,7 +81,7 @@ const optimizeCode = asyncHandler(async (req, res) => {
   } = req.body;
 
   const completion = await openai.chat.completions.create({
-    model: "cohere/north-mini-code:free",
+    model: "openai/gpt-oss-20b",
     messages: [
       {
         role: "system",
@@ -118,7 +118,7 @@ const analyzeComplexity = asyncHandler(async (req, res) => {
   const { language, userCode } = req.body;
 
   const completion = await openai.chat.completions.create({
-    model: "cohere/north-mini-code:free",
+    model: "openai/gpt-oss-20b",
     messages: [
       {
         role: "system",
@@ -151,7 +151,7 @@ const dryRunCode = asyncHandler(async (req, res) => {
   } = req.body;
 
   const completion = await openai.chat.completions.create({
-    model: "cohere/north-mini-code:free",
+    model: "openai/gpt-oss-20b",
     messages: [
       {
         role: "system",
@@ -195,7 +195,7 @@ const bugFinder = asyncHandler(async (req, res) => {
   } = req.body;
 
   const completion = await openai.chat.completions.create({
-    model: "cohere/north-mini-code:free",
+    model: "openai/gpt-oss-20b",
     messages: [
       {
         role: "system",
@@ -240,7 +240,7 @@ const generateTestCases = asyncHandler(async (req, res) => {
   } = req.body;
 
   const completion = await openai.chat.completions.create({
-    model: "cohere/north-mini-code:free",
+    model: "openai/gpt-oss-20b",
     messages: [
       {
         role: "system",
