@@ -1,266 +1,314 @@
+<div align="center">
+
 # ⚔️ AI Code Battle Arena
 
-An AI-powered competitive coding platform where users can solve coding problems, participate in real-time 1v1 battles, receive AI-powered code reviews, and improve their problem-solving skills through personalized recommendations.
+**AI-powered competitive programming, real-time coding battles, and personalized learning.**
+
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express.js-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Groq](https://img.shields.io/badge/GenAI-Groq-F55036)](https://groq.com/)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white)](https://socket.io/)
+
+[**Live Application**](https://ai-code-battle.vercel.app) · [Backend API](https://ai-code-battle.onrender.com) · [Report an Issue](https://github.com/sanskar8840/ai-code-battle/issues)
+
+</div>
 
 ---
 
-## 🌐 Live Demo
+## Overview
 
-**Frontend:** https://ai-code-battle.vercel.app
+AI Code Battle Arena is a full-stack MERN application that combines data structures and algorithms (DSA) practice with multiplayer coding challenges, generative AI assistance, and machine learning-based problem recommendations.
 
-**Backend API:** https://ai-code-battle.onrender.com
+The platform is designed to help learners practice programming, understand mistakes, improve solution efficiency, and compete with other developers in real time. It combines an online code judge with an interactive AI mentor rather than relying on AI alone to determine submission correctness.
 
----
+## Key Features
 
-## 🚀 Features
-...
+| Module | Capabilities |
+| --- | --- |
+| Coding practice | DSA problems, multi-language editor, visible and hidden test cases, code execution, submission verdicts, runtime and memory feedback |
+| Battle arena | Real-time 1v1 matchmaking, timed challenges, live updates and winner determination |
+| Generative AI | Contextual hints, wrong-answer analysis, code optimization, dry runs, bug detection, complexity analysis and test case generation |
+| Personalized learning | Hybrid machine learning and rule-based problem recommendations |
+| Dashboard | Submission history, problem-solving statistics, progress and activity charts |
+| Gamification | XP, achievements, badges, streaks and leaderboards |
+| Authentication | JWT-based authentication, cookie handling and protected routes |
 
-## 🚀 Features
+## Generative AI Coding Assistant
 
-### 👨‍💻 Coding Platform
-- Solve DSA problems
-- Multiple programming languages
-- Real-time code execution
-- Judge0 API integration
-- Hidden & visible test cases
-- Runtime & Memory analysis
+The coding assistant uses **Groq's OpenAI-compatible API** through the OpenAI JavaScript SDK, with the `openai/gpt-oss-20b` model configured in the AI controller.
 
-### ⚔️ Battle Arena
-- Real-time 1v1 coding battles
-- Live matchmaking
-- Timer based contests
-- Live leaderboard
-- Battle winner detection
-- Socket.IO powered communication
+| AI tool | Purpose |
+| --- | --- |
+| AI Hint | Provides guidance without revealing the entire answer |
+| Explain Wrong Answer | Identifies why a submitted solution may fail |
+| Optimize Code | Suggests a more efficient implementation with explanations |
+| AI Dry Run | Walks through code execution step by step |
+| AI Bug Finder | Locates potential logical errors and proposes fixes |
+| AI Complexity | Explains time and space complexity |
+| AI Test Cases | Suggests normal, boundary and edge-case inputs |
 
-### 🤖 AI Features
-- AI Wrong Answer Explanation
-- AI Code Optimization
-- Personalized Problem Recommendation
-- AI Learning Assistant
+AI responses are presented using Markdown rendering, including formatted explanations and code snippets. Generated suggestions should be validated against the problem requirements and judge results.
 
-### 📊 Dashboard
-- Coding statistics
-- Recent submissions
-- Activity history
-- Difficulty wise progress
-- Charts & analytics
+## Machine Learning Recommendation Engine
 
-### 🏆 Gamification
-- XP System
-- Achievements
-- Badges
-- Streak Tracking
-- Leaderboards
+The Python recommendation module uses a **Random Forest classifier** along with rule-based ranking to suggest unsolved problems.
 
-### 🔐 Authentication
-- JWT Authentication
-- Secure Cookies
-- Login/Register
-- Protected Routes
+- **Input features:** problem difficulty, programming language, average execution time and memory usage.
+- **Training target:** whether a historical submission was accepted.
+- **Personalization:** preferred tags, difficulty preferences and previously solved problems.
+- **Ranking:** predicted acceptance probability combined with tag and difficulty scores.
+- **Model artifacts:** `model.pkl` and `encoders.pkl`, generated by the training scripts.
 
----
+The ML component is separate from the LLM-powered coding assistant. Its current Python scripts require a local MongoDB database and trained model artifacts; see the setup notes below.
 
-# 🛠 Tech Stack
+## Tech Stack
 
-## Frontend
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React, Vite, Tailwind CSS, Redux Toolkit, React Router |
+| Editor & visualization | Monaco Editor, Chart.js, Framer Motion |
+| API & backend | Node.js, Express.js, Axios |
+| Database | MongoDB, Mongoose |
+| Real-time communication | Socket.IO |
+| Code execution | Judge0 API |
+| Generative AI | Groq, GPT-OSS 20B, OpenAI JavaScript SDK |
+| Machine learning | Python, scikit-learn, pandas, NumPy, Joblib, PyMongo |
+| Authentication & security | JWT, bcryptjs, Helmet, rate limiting |
+| Deployment | Vercel, Render, MongoDB Atlas |
 
-- React.js
-- Vite
-- Tailwind CSS
-- React Router
-- Axios
-- Monaco Editor
-- Socket.IO Client
-- React Hot Toast
+## System Architecture
 
-## Backend
+```mermaid
+flowchart TD
+    U[User] --> F[React frontend]
+    F -->|REST API| B[Node.js / Express backend]
+    F <-->|Real-time events| S[Socket.IO]
+    S --- B
+    B <--> D[(MongoDB)]
+    B -->|Code execution| J[Judge0 API]
+    B -->|AI requests| G[Groq LLM API]
+    B -. Recommendation module .-> M[Python / Random Forest]
+    M -. Local database or configured equivalent .-> D
+```
 
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- JWT
-- Socket.IO
-- Judge0 API
-- Google Gemini API
+The diagram represents the application's logical components. The deployed JavaScript application and local Python recommendation module may require different database configuration.
 
-## AI
+## Project Structure
 
-- Google Gemini
-- Python Recommendation Engine
-
----
-
-# 📂 Folder Structure
-
-
-AI-Code-Battle-Arena/
-│
-├── frontend/
+```text
+ai-code-battle/
 ├── backend/
+│   ├── config/             # Application and database configuration
+│   ├── controllers/        # Request handlers and business logic
+│   ├── middleware/         # Authentication, security and error handling
+│   ├── routes/             # API endpoints
+│   ├── services/           # External service integrations
+│   │   └── aiService.js    # Groq client
+│   ├── seed/               # Database seed scripts
+│   ├── app.js              # Express application
+│   ├── server.js           # HTTP and Socket.IO server
+│   └── package.json
+├── frontend/
+│   ├── src/                # React application
+│   └── package.json
 ├── ml/
-├── screenshots/
+│   ├── train.py            # Model training
+│   ├── train_model.py      # Alternative training script
+│   ├── recommend.py        # Hybrid recommendation logic
+│   └── requirements.txt    # Python dependencies
+├── .gitignore
 └── README.md
+```
 
+## Getting Started
 
----
+### Prerequisites
 
-# ⚙ Installation
+- Node.js 24.x and npm (the frontend specifies Node.js 24.x).
+- Git and a MongoDB instance or MongoDB Atlas account.
+- A Groq API key for the generative AI tools.
+- Judge0 endpoint and any credentials required by your Judge0 provider.
+- Python 3 and pip for the optional ML module.
 
-## Clone Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/AI-Code-Battle-Arena.git
+git clone https://github.com/sanskar8840/ai-code-battle.git
+cd ai-code-battle
+```
 
-cd AI-Code-Battle-Arena
-Backend
+### 2. Configure and start the backend
+
+```bash
 cd backend
-
 npm install
+```
 
+Create `backend/.env` with your own values:
+
+```dotenv
+NODE_ENV=development
+PORT=5000
+CLIENT_URL=http://localhost:5173
+
+MONGO_URI=mongodb://127.0.0.1:27017/ai-code-battle-arena
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_REFRESH_SECRET=replace_with_another_long_random_secret
+
+GROQ_API_KEY=your_groq_api_key
+
+JUDGE0_API_URL=your_judge0_api_url
+JUDGE0_API_KEY=your_judge0_api_key
+JUDGE0_API_HOST=your_judge0_api_host
+```
+
+Replace `MONGO_URI` with your Atlas connection string if you are using MongoDB Atlas. Configure the additional SMTP and Cloudinary environment variables in `backend/config/config.js` if using the associated integrations.
+
+To initialize an empty development database, review the seed script before running:
+
+```bash
+npm run seed
+```
+
+Start the development server:
+
+```bash
 npm run dev
-Frontend
+```
+
+Backend: <http://localhost:5000>  
+Health check: <http://localhost:5000/api/health>
+
+### 3. Configure and start the frontend
+
+Open a new terminal in the repository root:
+
+```bash
 cd frontend
-
 npm install
+```
 
+Create `frontend/.env`:
+
+```dotenv
+VITE_API_URL=http://localhost:5000/api
+VITE_SOCKET_URL=http://localhost:5000
+```
+
+```bash
 npm run dev
-ML Recommendation Engine
+```
+
+Open <http://localhost:5173> in your browser.
+
+> Never commit `.env` files, database credentials, JWT secrets or API keys. Vite variables are exposed to the browser, so keep all private credentials in the backend only.
+
+### 4. Set up the ML module (optional)
+
+From the repository root:
+
+```bash
 cd ml
+python -m venv .venv
+```
 
+Activate the environment:
+
+```powershell
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Install dependencies and train the model:
+
+```bash
+python -m pip install -r requirements.txt
+python train.py
+```
+
+Training requires historical submissions and corresponding problem records in MongoDB. The current scripts connect to `mongodb://127.0.0.1:27017` and use the `ai-code-battle-arena` database. For meaningful personalization, use representative submission data.
+
+After generating `model.pkl` and `encoders.pkl`, run:
+
+```bash
 python recommend.py
-🔑 Environment Variables
-Backend (.env)
-PORT=
+```
 
-MONGO_URI=
+The script outputs recommendations as JSON and can also accept a JSON user-profile argument. To deploy this module remotely, configure database connectivity and model artifacts for the target environment; it is not automatically deployed by the frontend build.
 
-JWT_SECRET=
+## API Overview
 
-JWT_REFRESH_SECRET=
+All application endpoints are mounted under `/api`.
 
-CLIENT_URL=
+| Route prefix | Responsibility |
+| --- | --- |
+| `/api/health` | Service health check |
+| `/api/auth` | Authentication |
+| `/api/users` | User-related operations |
+| `/api/dashboard` | User statistics and dashboard data |
+| `/api/problems` | Programming problems |
+| `/api/languages` | Supported programming languages |
+| `/api/execute` | Code execution |
+| `/api/submissions` | Submission processing |
+| `/api/battles` | Competitive coding battles |
+| `/api/achievements` | Achievements |
+| `/api/ai` | Generative AI assistant |
+| `/api/recommendations` | Problem recommendations |
 
-JUDGE0_API_URL=
+Refer to `backend/routes/` for HTTP methods, request payloads and authentication requirements.
 
-JUDGE0_API_KEY=
+## Deployment
 
-JUDGE0_API_HOST=
+| Service | Hosting | URL |
+| --- | --- | --- |
+| Frontend | Vercel | [Live application](https://ai-code-battle.vercel.app) |
+| Backend | Render | [Backend API](https://ai-code-battle.onrender.com) |
+| Database | MongoDB Atlas | Configured privately through `MONGO_URI` |
 
-GEMINI_API_KEY=
+For a production frontend build, set the following environment variables:
 
-SMTP_HOST=
+```dotenv
+VITE_API_URL=https://ai-code-battle.onrender.com/api
+VITE_SOCKET_URL=https://ai-code-battle.onrender.com
+```
 
-SMTP_PORT=
+Configure the backend environment variables in Render, set `NODE_ENV=production`, and use `npm install` for the build and `npm start` to start the service. For Vercel, use `frontend` as the root directory, `npm run build` as the build command and `dist` as the output directory.
 
-SMTP_USER=
+The Express CORS allowlist currently contains the project's Vercel URL and the local development URL. If deploying to another domain, update the HTTP and Socket.IO origin configuration as needed.
 
-SMTP_PASS=
-🚀 Running Project
+## Roadmap
 
-Backend
+- [ ] Improve the cloud deployment and evaluation of the ML recommendation module.
+- [ ] Add company-wise problem collections and additional contest formats.
+- [ ] Introduce AI-assisted mock interviews.
+- [ ] Expand automated integration and end-to-end testing.
 
-npm run dev
+## Contributing
 
-Frontend
+Contributions and suggestions are welcome. Fork the repository, create a feature branch, commit your changes and open a pull request describing your improvements.
 
-npm run dev
-🤖 AI Features
-AI Wrong Answer Explanation
+## Author
 
-Explains why the submitted solution failed and suggests the correct approach.
-
-AI Code Optimization
-
-Analyzes user code and suggests:
-
-Better Time Complexity
-Better Space Complexity
-Cleaner Code
-Best Practices
-AI Problem Recommendation
-
-Python ML model recommends problems based on
-
-User history
-Difficulty
-Tags
-Acceptance Rate
-⚔️ Battle Mode
-Matchmaking
-Real-time synchronization
-Timer
-Code submission
-Live winner announcement
-Socket.IO Communication
-📊 Dashboard
-Total Problems Solved
-Acceptance Rate
-XP
-Streak
-Recent Battles
-Recent Submissions
-Activity Graph
-📸 Screenshots
-
-Add screenshots here
-
-Home
-Dashboard
-Problem Page
-Code Editor
-Battle Arena
-AI Explanation
-AI Optimization
-Leaderboard
-🚀 Deployment
-
-Frontend
-
-Vercel
-
-Backend
-
-Render
-
-Database
-
-MongoDB Atlas
-
-🔮 Future Improvements
-Video Battle Mode
-Voice Chat
-Contest Hosting
-Company-wise Question Sets
-AI Interviewer
-AI Mock Interview
-Multi-player Battles
-Rating System
-Friends & Chat
-Mobile App
-👨‍💻 Author
-
-Sanskar Yadav
-
-B.Tech CSE (Data Science)
-
+**Sanskar Yadav**  
+B.Tech — Computer Science & Data Science  
 Galgotias College of Engineering & Technology
 
-GitHub:
-LinkedIn:
-Email:
+[GitHub](https://github.com/sanskar8840) · [LinkedIn](https://www.linkedin.com/in/sanskar-yadav-8168a2288/)
 
-⭐ Support
+---
 
-If you like this project,
+<div align="center">
 
-⭐ Star this repository
+If you find this project useful, consider giving the repository a ⭐.
 
-🍴 Fork this repository
+**Learn. Code. Compete. Improve.**
 
-🤝 Contribute
-
-📜 License
-
-This project is licensed under the MIT License.
+</div>
