@@ -10,6 +10,7 @@ const { getLanguageById } = require("../config/languages");
  * have joined the Socket.IO room. Shared by the fresh-match flow and (later)
  * reconnect-triggered re-sync, so the lifecycle logic lives in one place.
  */
+
 const beginBattleSequence = (io, roomId) => {
   const battle = battleService.getBattle(roomId);
   if (!battle || battle.battleStatus !== "ready") return;
@@ -20,18 +21,19 @@ const beginBattleSequence = (io, roomId) => {
     const current = battleService.getBattle(roomId);
     if (!current || current.finished) return;
 
-    io.to(roomId).emit("battleStart", battleService.sanitizeForClient(current));
-
     battleService.startBattleTimer(roomId, io, async () => {
-      // Time's up with nobody having solved it — grade on test cases passed.
       const result = await battleService.endBattle(roomId, "completed");
+
       if (result) {
         io.to(roomId).emit("battleEnd", { ...result, reason: "time_up" });
         battleService.scheduleCleanup(roomId);
       }
     });
+
+    io.to(roomId).emit("battleStart", battleService.sanitizeForClient(current));
   });
 };
+
 
 const buildTestCases = (problem) => [
   ...problem.examples.map((ex) => ({ input: ex.input, expectedOutput: ex.output })),
